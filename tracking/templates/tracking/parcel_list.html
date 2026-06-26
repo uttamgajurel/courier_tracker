@@ -1,0 +1,125 @@
+{% extends 'tracking/base.html' %}
+
+{% block title %}Parcel List{% endblock %}
+{% block page_title %}Parcel List{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>📋 Parcel List</h4>
+  <a href="{% url 'parcel_add' %}" class="btn btn-success">+ Add New Parcel</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2">
+      <div class="col-md-6">
+        <input type="text" name="q" value="{{ query|default:'' }}" class="form-control"
+          placeholder="Search by tracking number, sender or recipient">
+      </div>
+      <div class="col-md-4">
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          <option value="pending" {% if status=='pending' %}selected{% endif %}>Pending</option>
+          <option value="in_transit" {% if status=='in_transit' %}selected{% endif %}>In Transit</option>
+          <option value="delivered" {% if status=='delivered' %}selected{% endif %}>Delivered</option>
+          <option value="failed" {% if status=='failed' %}selected{% endif %}>Delivery Failed</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Tracking No.</th>
+          <th>Sender</th>
+          <th>Recipient</th>
+          <th>Status</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for parcel in parcels %}
+        <tr>
+          <td>{{ parcel.tracking_number }}</td>
+          <td>{{ parcel.sender_name }}</td>
+          <td>{{ parcel.recipient_name }}</td>
+          <td>
+            {% if parcel.status == 'pending' %}
+            <span class="badge bg-secondary">Pending</span>
+            {% elif parcel.status == 'in_transit' %}
+            <span class="badge bg-primary">In Transit</span>
+            {% elif parcel.status == 'delivered' %}
+            <span class="badge bg-success">Delivered</span>
+            {% else %}
+            <span class="badge bg-danger">Delivery Failed</span>
+            {% endif %}
+          </td>
+          <td>{{ parcel.updated_at|date:"Y/m/d H:i" }}</td>
+          <td>
+            <a href="{% url 'parcel_edit' parcel.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <a href="{% url 'parcel_print' parcel.id %}" class="btn btn-sm btn-outline-secondary">Print</a>
+            {% if request.user.profile.role == 'admin' %}
+            <a href="{% url 'parcel_delete' parcel.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">No parcels found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if parcels.has_other_pages %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if parcels.has_previous %}
+    <li class="page-item">
+      <a class="page-link"
+        href="?page={{ parcels.previous_page_number }}&q={{ query|default:'' }}&status={{ status|default:'' }}">Previous</a>
+    </li>
+    {% endif %}
+    {% for num in parcels.paginator.page_range %}
+    <li class="page-item {% if parcels.number == num %}active{% endif %}">
+      <a class="page-link" href="?page={{ num }}&q={{ query|default:'' }}&status={{ status|default:'' }}">{{ num }}</a>
+    </li>
+    {% endfor %}
+    {% if parcels.has_next %}
+    <li class="page-item">
+      <a class="page-link"
+        href="?page={{ parcels.next_page_number }}&q={{ query|default:'' }}&status={{ status|default:'' }}">Next</a>
+    </li>
+    {% endif %}
+  </ul>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>📋 Parcel List</h4>
+    <div>
+      <a href="{% url 'export_csv' %}" class="btn btn-outline-success me-2">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+      <a href="{% url 'parcel_add' %}" class="btn btn-success">+ Add New Parcel</a>
+    </div>
+  </div>
+</nav>
+<td>
+  <a href="{% url 'parcel_edit' parcel.id %}"   class="btn btn-sm btn-outline-primary">Edit</a>
+  <a href="{% url 'parcel_qr' parcel.id %}"     class="btn btn-sm btn-outline-dark" target="_blank">QR</a>
+  <a href="{% url 'parcel_print' parcel.id %}"  class="btn btn-sm btn-outline-secondary">Print</a>
+  {% if request.user.profile.role == 'admin' %}
+    <a href="{% url 'parcel_delete' parcel.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+  {% endif %}
+</td>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'tracking/base.html' %}
+
+{% block title %}Track Your Parcel{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h5 class="card-title mb-3"><i class="bi bi-search me-2"></i>Track Your Parcel</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="input-group">
+            <input type="text" name="tracking_number" class="form-control form-control-lg"
+                   placeholder="Enter your tracking number" required>
+            <button type="submit" class="btn btn-primary btn-lg">Search</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if searched %}
+      {% if parcel %}
+        <div class="card mt-4 border-success">
+          <div class="card-header bg-success text-white fw-bold">
+            <i class="bi bi-check-circle me-2"></i>Tracking Result
+          </div>
+          <div class="card-body">
+            <table class="table table-borderless mb-0">
+              <tr><th width="150">Tracking No.</th><td><strong>{{ parcel.tracking_number }}</strong></td></tr>
+              <tr><th>Sender</th><td>{{ parcel.sender_name }}</td></tr>
+              <tr><th>Recipient</th><td>{{ parcel.recipient_name }}</td></tr>
+              <tr><th>Address</th><td>{{ parcel.recipient_address }}</td></tr>
+              <tr>
+                <th>Status</th>
+                <td>
+                  {% if parcel.status == 'pending' %}
+                    <span class="badge bg-secondary fs-6">Pending</span>
+                  {% elif parcel.status == 'in_transit' %}
+                    <span class="badge bg-primary fs-6">In Transit</span>
+                  {% elif parcel.status == 'delivered' %}
+                    <span class="badge bg-success fs-6">Delivered</span>
+                  {% else %}
+                    <span class="badge bg-danger fs-6">Delivery Failed</span>
+                  {% endif %}
+                </td>
+              </tr>
+              <tr><th>Last Updated</th><td>{{ parcel.updated_at|date:"Y/m/d H:i" }}</td></tr>
+              {% if parcel.photo %}
+              <tr>
+                <th>Photo</th>
+                <td><img src="{{ parcel.photo.url }}" alt="Parcel photo"
+                         style="max-width:200px; border-radius:8px;"></td>
+              </tr>
+              {% endif %}
+            </table>
+          </div>
+        </div>
+
+        {% if history %}
+        <div class="card mt-3">
+          <div class="card-header bg-secondary text-white">
+            <i class="bi bi-clock-history me-2"></i>Delivery History
+          </div>
+          <ul class="list-group list-group-flush">
+            {% for h in history %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              {% if h.status == 'pending' %}
+                <span class="badge bg-secondary">Pending</span>
+              {% elif h.status == 'in_transit' %}
+                <span class="badge bg-primary">In Transit</span>
+              {% elif h.status == 'delivered' %}
+                <span class="badge bg-success">Delivered</span>
+              {% else %}
+                <span class="badge bg-danger">Delivery Failed</span>
+              {% endif %}
+              <small class="text-muted">{{ h.changed_at|date:"Y/m/d H:i" }}</small>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+      {% else %}
+        <div class="alert alert-warning mt-4">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          No parcel found with that tracking number.
+        </div>
+      {% endif %}
+    {% endif %}
+
+  </div>
+</div>
+<input type="text" name="tracking_number" class="form-control"
+       value="{{ tracking_number }}"
+       placeholder="Enter your tracking number" required>
+       {% if parcel.weight %}
+<tr><th>Weight</th><td>{{ parcel.weight }} kg</td></tr>
+{% endif %}
+{% if parcel.length %}
+<tr><th>Dimensions</th><td>{{ parcel.length }} x {{ parcel.width }} x {{ parcel.height }} cm</td></tr>
+{% endif %}
+{% endblock %}

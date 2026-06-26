@@ -1,0 +1,166 @@
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">📊 Dashboard</h4>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-primary shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Total Parcels</h6>
+        <h2>{{ total }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-secondary shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Pending</h6>
+        <h2>{{ pending }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-warning shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">In Transit</h6>
+        <h2>{{ in_transit }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-success shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Delivered</h6>
+        <h2>{{ delivered }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delivery Rate + Chart -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body text-center">
+        <h6 class="card-title">Delivery Rate</h6>
+        <h1 class="text-success">{{ delivery_rate }}%</h1>
+        <p class="text-muted small">{{ delivered }} of {{ total }} parcels delivered</p>
+        {% if failed > 0 %}
+          <p class="text-danger small">{{ failed }} failed deliveries</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="card-title">Status Breakdown</h6>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Parcels -->
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">Recently Added Parcels</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Tracking No.</th>
+          <th>Recipient</th>
+          <th>Status</th>
+          <th>Added</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for parcel in recent %}
+        <tr>
+          <td>{{ parcel.tracking_number }}</td>
+          <td>{{ parcel.recipient_name }}</td>
+          <td>
+            {% if parcel.status == 'pending' %}
+              <span class="badge bg-secondary">Pending</span>
+            {% elif parcel.status == 'in_transit' %}
+              <span class="badge bg-primary">In Transit</span>
+            {% elif parcel.status == 'delivered' %}
+              <span class="badge bg-success">Delivered</span>
+            {% else %}
+              <span class="badge bg-danger">Delivery Failed</span>
+            {% endif %}
+          </td>
+          <td>{{ parcel.created_at|date:"Y/m/d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-3">No parcels yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h6 class="card-title">📄 Monthly Report</h6>
+    <form method="get" action="{% url 'monthly_report' %}" class="row g-2">
+      <div class="col-md-3">
+        <select name="month" class="form-select">
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6" selected>June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="year" value="2026" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-download me-1"></i>Download PDF
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Pending', 'In Transit', 'Delivered', 'Failed'],
+      datasets: [{
+        data: [
+          Number("{{ pending|default:0 }}"),
+          Number("{{ in_transit|default:0 }}"),
+          Number("{{ delivered|default:0 }}"),
+          Number("{{ failed|default:0 }}")
+        ],
+        backgroundColor: ['#6c757d', '#0d6efd', '#198754', '#dc3545'],
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

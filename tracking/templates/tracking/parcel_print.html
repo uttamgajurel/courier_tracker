@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Parcel {{ parcel.tracking_number }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @media print {
+      .no-print { display: none; }
+      body { margin: 20px; }
+    }
+    body { background: white; }
+  </style>
+</head>
+<body class="p-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <h5>📦 Courier Tracking System</h5>
+    <div>
+      <button onclick="window.print()" class="btn btn-primary me-2">🖨 Print / Save as PDF</button>
+      <a href="{% url 'parcel_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+  </div>
+
+  <hr>
+  <h4 class="text-center mb-4">Parcel Details</h4>
+
+  <table class="table table-bordered">
+    <tr><th width="200">Tracking Number</th><td>{{ parcel.tracking_number }}</td></tr>
+    <tr><th>Sender</th><td>{{ parcel.sender_name }}</td></tr>
+    <tr><th>Recipient</th><td>{{ parcel.recipient_name }}</td></tr>
+    <tr><th>Delivery Address</th><td>{{ parcel.recipient_address }}</td></tr>
+    <tr><th>Recipient Email</th><td>{{ parcel.recipient_email|default:"—" }}</td></tr>
+    <tr>
+      <th>Status</th>
+      <td><strong>{{ parcel.get_status_display }}</strong></td>
+    </tr>
+    <tr><th>Created</th><td>{{ parcel.created_at|date:"Y/m/d H:i" }}</td></tr>
+    <tr><th>Last Updated</th><td>{{ parcel.updated_at|date:"Y/m/d H:i" }}</td></tr>
+  </table>
+
+  {% if history %}
+  <h5 class="mt-4">Delivery History</h5>
+  <table class="table table-bordered">
+    <thead class="table-dark">
+      <tr><th>Status</th><th>Date & Time</th></tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.get_status_display }}</td>
+        <td>{{ h.changed_at|date:"Y/m/d H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <td>
+  <a href="{% url 'parcel_edit' parcel.id %}"  class="btn btn-sm btn-outline-primary">Edit</a>
+  <a href="{% url 'parcel_print' parcel.id %}" class="btn btn-sm btn-outline-secondary">Print</a>
+  <a href="{% url 'parcel_delete' parcel.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+</td>
+  <p class="text-muted small text-end mt-4">Printed on {% now "Y/m/d H:i" %}</p>
+<h5 class="mt-4">QR Code</h5>
+<img src="{% url 'parcel_qr' parcel.id %}" alt="QR Code" style="width: 150px;">
+<p class="text-muted small">Scan to track this parcel</p>
+</body>
+</html>

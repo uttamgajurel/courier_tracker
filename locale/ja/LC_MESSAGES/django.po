@@ -1,0 +1,50 @@
+# Japanese translations
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Track Your Parcel"
+msgstr "荷物を追跡する"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Parcel List"
+msgstr "荷物一覧"
+
+msgid "Add New Parcel"
+msgstr "新規登録"
+
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+msgid "Logout"
+msgstr "ログアウト"
+
+msgid "Staff Login"
+msgstr "スタッフログイン"
+
+msgid "Tracking Number"
+msgstr "追跡番号"
+
+msgid "Sender"
+msgstr "送り主"
+
+msgid "Recipient"
+msgstr "受取人"
+
+msgid "Status"
+msgstr "配送状況"
+
+msgid "Delivered"
+msgstr "配達済み"
+
+msgid "In Transit"
+msgstr "輸送中"
+
+msgid "Pending"
+msgstr "受付済み"
+
+msgid "Delivery Failed"
+msgstr "配達失敗"
